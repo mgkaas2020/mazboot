@@ -1,0 +1,32 @@
+name: fetch-assets
+on:
+  push:
+    paths:
+      - '.github/workflows/fetch-assets.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: download
+        run: |
+          set -euo pipefail
+          mkdir -p hatta
+          curl -sSL --retry 3 -o hatta/hatta-la-yuhjar-1.0.apk "https://drive.usercontent.google.com/download?id=1uW0bTz4c_QtSG2snnKXmD-3ZoS2Pb8vT&export=download&confirm=t"
+          curl -sSL --retry 3 -o hatta/apk-home.png "https://drive.google.com/uc?export=download&id=1GTxwW8PM9-2ZS8eVmTqzjWLK4IOrX1SR"
+          curl -sSL --retry 3 -o hatta/apk-read.png "https://drive.google.com/uc?export=download&id=1w1yv6Dt4p0BLGYg4q8tOib4ANsZd3jHY"
+          echo "d53eb658271a8509aabb077286ac2a4b6fd24b9d59ebdb20ea39653f697a2724  hatta/hatta-la-yuhjar-1.0.apk" | sha256sum -c -
+          echo "329cc74c0e6e77055e29fdc4cb425a1917ecbb85f03cd6e1cecf0882f0d0e386  hatta/apk-home.png" | sha256sum -c -
+          echo "1514710bb403a1a9cbef2fc76aff609df17d57267bc15cf6ed414a8a97642fae  hatta/apk-read.png" | sha256sum -c -
+      - name: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add hatta
+          git commit -m "add app files"
+          git push
