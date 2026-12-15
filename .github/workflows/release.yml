@@ -27,3 +27,4 @@ jobs:
             hatta/hatta-la-yuhjar-1.0.apk \
             hatta/hatta-la-yuhjar-1.1.apk \
             hatta/hatta-la-yuhjar-1.2.apk
+# re-upload resets the download counters
