@@ -125,7 +125,7 @@ footer{margin-top:48px; padding-top:18px; border-top:1px solid var(--line); colo
 
 <script>
 (function(){
-  var CSV_URL = "https://docs.google.com/spreadsheets/d/1KFvAGxEnab2JgHsoi6mw5mliPN8iJn5R6qBoZwm1w2M/gviz/tq?tqx=out:csv";
+  var DATA_URL = "reviews.json";
   var REPLY = "شكرًا على وقتك، بنقرا كل رأي وبنطوّر على أساسه.";
   var list = document.getElementById("reviews-list");
 
@@ -182,9 +182,25 @@ footer{margin-top:48px; padding-top:18px; border-top:1px solid var(--line); colo
     if (out) list.innerHTML = out;
   }
 
-  fetch(CSV_URL, { cache: "no-store" })
-    .then(function(r){ return r.text(); })
-    .then(function(t){ render(parseCSV(t)); })
+  fetch(DATA_URL, { cache: "no-store" })
+    .then(function(r){ return r.json(); })
+    .then(function(rows){
+      if (!Array.isArray(rows) || !rows.length) return;
+      var out = rows.map(function(r){
+        var body = (r.text || "").trim(), app = (r.app || "").trim(), name = (r.name || "").trim();
+        if (!body && !app) return "";
+        return '<article class="review">' +
+          '<div class="review-head">' +
+            '<span class="review-who">' + esc(name || "مستخدم") + '</span>' +
+            '<span class="review-meta">' + (app ? esc(app) + " · " : "") + esc(r.date || "") + '</span>' +
+          '</div>' +
+          (r.rating ? '<div>' + stars(r.rating) + '</div>' : "") +
+          (body ? '<p class="review-body">' + esc(body) + '</p>' : "") +
+          '<p class="review-reply">' + esc(r.reply || REPLY) + '</p>' +
+        '</article>';
+      }).join("");
+      if (out) list.innerHTML = out;
+    })
     .catch(function(){ /* تسيب الحالة الفاضية زي ما هي */ });
 })();
 </script>
